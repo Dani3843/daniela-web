@@ -146,23 +146,23 @@ form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 28px}
 form label{display:grid;gap:4px;font-size:15px;color:#c3c5cb}form .w{grid-column:1/-1}
 form input,form select{width:100%;min-height:46px;font-size:17px;color:#fff;border:0;border-bottom:1px solid #8b8e97;border-radius:0;padding:8px 0;background:none}
 form option{color:#17181b;background:#fff}form input:focus,form select:focus{outline:0;border-bottom:2px solid #fff;padding-bottom:7px}
-#out{border-left:1px solid #8b8e97;padding:2px 0 2px 20px;white-space:pre-wrap;overflow-wrap:anywhere}
 form .btn{background:#fff;border-color:#fff;color:var(--ink);justify-self:start}form .btn:hover{background:#dfe0e3}
-.send{display:flex;flex-wrap:wrap;gap:12px}#mail:not([hidden])+#copy{background:none;color:#fff}#mail:not([hidden])+#copy:hover{background:#2b2d33}
+form .btn:disabled{opacity:.6;cursor:default}#said a{text-underline-offset:4px}
 #said:empty{display:none}
 footer{background:var(--ink);color:#c3c5cb;border-top:1px solid #3a3c43;padding-block:26px!important;font-size:15px}
 @media(max-width:760px){#contact{grid-template-columns:minmax(0,1fr)}}@media(max-width:440px){form label{grid-column:1/-1}}
 </style>
 <section class="band" id="contact">
-  <div><h2>Tell me about your business</h2><p>Answer a few questions to put your message together, then send it to me.</p><ul id="ways"></ul></div>
+  <div><h2>Tell me about your business</h2><p>Answer a few questions and I'll get back to you. You can also reach me directly:</p><ul id="ways"></ul></div>
   <form id="f">
-    <label for="name">Your name<input id="name" autocomplete="name"></label>
-    <label for="biz">Business name<input id="biz" autocomplete="organization"></label>
+    <label for="name">Your name<input id="name" autocomplete="name" maxlength="80" required></label>
+    <label for="biz">Business name<input id="biz" autocomplete="organization" maxlength="100"></label>
+    <label class="w" for="reach">Your email or phone number<input id="reach" maxlength="120" required></label>
     <label for="type">Type of business<select id="type"><option>Beauty or personal care</option><option>Food or drink</option><option>Home services</option><option>Shop</option><option>Classes or lessons</option><option>Something else</option></select></label>
     <label for="need">What you need<select id="need"><option value="a new website">A new website</option><option value="an update to my website">An update</option><option value="a seasonal theme for my website">A seasonal theme</option><option value="live booking set up on my website">Live booking</option><option value="a repair to my current website">A repair</option><option value="something larger, like online orders">Something larger</option></select></label>
-    <label class="w" for="more">Anything else?<input id="more" maxlength="240"></label>
-    <p class="w" id="out" aria-live="polite"></p>
-    <div class="w send"><a class="btn" id="mail" hidden>Email this to me</a><button class="btn" id="copy">Copy message</button></div>
+    <label class="w" for="more">Anything else?<input id="more" maxlength="600"></label>
+    <input type="checkbox" id="trap" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none">
+    <button class="btn w" id="send">Send message</button>
     <p class="w" id="said" role="status"></p>
   </form>
 </section>
@@ -175,6 +175,7 @@ const $=i=>document.getElementById(i);
 
 // ---------- Edit these ----------
 const email='daniela.websites@gmail.com';
+const formKey='e28c3b8f-9f34-4e72-842e-9f061194eb25';   // Web3Forms key: sends the form to your inbox
 const phone='647-522-5044';   // leave as '' to hide it
 const instagram='';    // your handle without the @
 const nails='https://nails-demo-site.vercel.app/',food='https://food-demo-site-five.vercel.app/',home='https://home-services-demo-ten.vercel.app/';
@@ -189,18 +190,23 @@ $('cards').innerHTML=samples.map(g=>`<div class="group${g.sites.length===1?' one
 $('ways').innerHTML=(email?`<li><a href="mailto:${email}">${email}</a></li>`:'')+(instagram?`<li><a href="https://instagram.com/${instagram}">@${instagram} on Instagram</a></li>`:'')+(phone?`<li><a href="tel:+1${phone.replace(/\D/g,'')}">${phone}</a> (call or text)</li>`:'');
 $('setup').hidden=!!(email||instagram);
 
-const val=i=>$(i).value.trim();
-function text(){const n=val('name'),b=val('biz'),t={'Beauty or personal care':'a beauty or personal care business','Food or drink':'a food or drink business','Home services':'a home services business','Shop':'a shop','Classes or lessons':'a business offering classes or lessons','Something else':'a local business'}[$('type').value],m=val('more');
- return `Hi Daniela!${n?` I'm ${n}.`:''} I run ${b?b+', ':''}${t}${b?',':''} and I'm looking for ${$('need').value}.${m?' '+m+(/[.!?]$/.test(m)?'':'.'):''} Could we talk about it?`}
-const draw=()=>{const t=text(),b=val('biz');$('out').textContent=t;$('said').textContent='';
- if(email)$('mail').href=`mailto:${email}?subject=${encodeURIComponent('Website enquiry'+(b?' from '+b:''))}&body=${encodeURIComponent(t)}`};
-$('mail').hidden=!email;
-$('f').addEventListener('input',draw);
+const val=i=>$(i).value.trim(),said=t=>$('said').textContent=t;
+const isEmail=v=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v),isPhone=v=>/^[\d\s()+.x-]+$/i.test(v)&&v.replace(/\D/g,'').length>=10;
+$('reach').addEventListener('input',()=>$('reach').setCustomValidity(''));
 $('f').addEventListener('submit',async e=>{e.preventDefault();
- const where=email&&instagram?'Send it by email or Instagram.':email?`Now email it to ${email}.`:instagram?`Now send it to @${instagram} on Instagram.`:'';
- try{await navigator.clipboard.writeText(text());$('said').textContent='Copied. '+where}
- catch{const r=document.createRange();r.selectNodeContents($('out'));getSelection().removeAllRanges();getSelection().addRange(r);$('said').textContent='The message is selected, so you can copy it now. '+where}});
-draw();
+ const reach=val('reach');
+ if(!isEmail(reach)&&!isPhone(reach)){$('reach').setCustomValidity('Enter an email address, or a phone number with area code.');$('reach').reportValidity();return}
+ const pick=i=>$(i).selectedOptions[0].text,b=val('biz');
+ const data={access_key:formKey,subject:'Website enquiry from '+(b||val('name')),from_name:'Daniela websites',name:val('name'),business:b||'Not given',contact:reach,type:pick('type'),needs:pick('need'),message:val('more')||'None'};
+ if(isEmail(reach))data.email=reach;
+ if($('trap').checked)data.botcheck=true;
+ $('send').disabled=true;said('Sending...');
+ try{
+  const res=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(data)});
+  const out=await res.json();if(!res.ok||!out.success)throw 0;
+  $('f').reset();said("Thanks, your message was sent. I'll get back to you soon.");
+ }catch{said(`Sorry, that didn't send. Please email ${email}${phone?` or text ${phone}`:''} instead.`)}
+ $('send').disabled=false});
 }
 </script>
 </body>
