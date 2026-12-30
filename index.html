@@ -37,28 +37,30 @@ header a:not(.logo){text-decoration:none;font-size:16px;min-height:44px;display:
 @media(max-width:640px){header a:not(.logo):not(:last-child){display:none}}
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:clamp(32px,5vw,80px);align-items:center;padding-block:clamp(44px,6vw,84px)}
 .hero p{font-size:20px;line-height:1.5;color:var(--soft);margin:24px 0 32px;max-width:34ch}.acts{display:flex;flex-wrap:wrap;gap:12px 28px}
-.view{background:#2b1218;padding:clamp(28px,4.5vw,60px) clamp(20px,3vw,40px);aspect-ratio:1/.8;display:grid;align-items:center}
-.view img{width:100%;aspect-ratio:1200/630;object-fit:cover;object-position:top}
-@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}.view{aspect-ratio:auto}}
+.view{position:relative;background:#2b1218;padding:clamp(28px,4vw,56px) clamp(52px,7vw,104px) clamp(44px,6vw,84px) clamp(20px,2.6vw,36px)}
+.view img{width:100%;aspect-ratio:1200/650;object-fit:cover;object-position:top}
+.view .ph{position:absolute;right:clamp(14px,2vw,28px);bottom:clamp(16px,2.4vw,32px);width:27%;aspect-ratio:390/720;border:5px solid #111;border-radius:18px;box-shadow:0 8px 26px #0007}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}}
 </style>
 <p id="setup" hidden>Daniela: add your email or Instagram in index.html before sharing this page.</p>
 <header><a class="logo" href="#top">Daniela</a><a href="#work">Work</a><a href="#pricing">Pricing</a><a href="#more-services">Extras</a><a href="#questions">Questions</a><a href="#contact">Contact</a></header>
 <main id="top">
 <section class="band hero">
   <div><h1>Websites for local businesses, ready in 48 hours</h1><p>I'm Daniela, a web developer in Vaughan. I design and build one-page sites for a fixed price of $350.</p><div class="acts"><a class="btn" href="#contact">Start a project</a><a class="text" href="#work">See sample work</a></div></div>
-  <div class="view"><img src="nails.jpg" width="1200" height="780" alt="Sample website for a nail studio, with a photo of a manicured hand"></div>
+  <div class="view"><img src="nails.jpg" width="1200" height="780" alt="Sample nail studio website on a computer"><img class="ph" src="pizza-phone.jpg" width="585" height="1170" alt="Sample pizza shop website on a phone"></div>
 </section>
 
 <style>
 .top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 80px;align-items:end}.top p{color:var(--soft)}
 #work{border-top:1px solid var(--line)}
-#cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:48px 32px;margin-top:clamp(32px,4vw,56px)}
-#cards li{display:flex;flex-direction:column}.shot{border:1px solid var(--line);margin-bottom:22px;overflow:hidden}
-#cards p{color:var(--soft);margin:8px 0 10px;font-size:16px}.links{display:flex;flex-wrap:wrap;gap:0 22px;margin-top:auto}
-.links a{display:inline-flex;align-items:center;min-height:44px;color:var(--red);font-weight:500;text-underline-offset:5px;text-decoration-thickness:1px}
-@media(max-width:860px){.top,#cards{grid-template-columns:minmax(0,1fr)}}
+.group{margin-top:clamp(40px,5vw,68px)}.group>p{color:var(--soft);margin:6px 0 24px;max-width:62ch}.group ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px}
+.site{display:block;text-decoration:none}.site img{width:100%;aspect-ratio:1200/650;object-fit:cover;object-position:top;border:1px solid var(--line)}
+.site b{display:block;font-weight:500;margin-top:14px}.site span{color:var(--red);font-weight:500;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}.site:hover img{border-color:var(--ink)}
+.one ul{grid-template-columns:minmax(0,1fr)}.one .site{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:0 32px;align-items:end}.one .site b{margin:0}
+@media(max-width:860px){.top{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){.group ul,.one .site{grid-template-columns:minmax(0,1fr)}.one .site b{margin-top:14px}}
 </style>
-<section class="band" id="work"><div class="top"><h2>Sample work</h2><p>These are for invented businesses, so you can click through everything. Yours would use your own name, photos and prices.</p></div><ul id="cards"></ul></section>
+<section class="band" id="work"><div class="top"><h2>Sample work</h2><p>Seven sites for invented businesses, with AI-generated photos. Click through any of them. Yours would use your own name, photos and prices.</p></div><div id="cards"></div></section>
 
 <style>
 #pricing{background:var(--grey);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px 80px;align-items:start}
@@ -168,16 +170,15 @@ const $=i=>document.getElementById(i);
 // ---------- Edit these ----------
 const email='';        // such as 'you@example.com'
 const instagram='';    // your handle without the @
-const samples=[
- {img:'nails',title:'Salons and studios',text:'Services with prices, a gallery and appointment requests. Also suits barbers, estheticians, groomers and trainers.',links:[['Nail salon','https://nails-demo-site.vercel.app']]},
- {img:'food',title:'Food and drink',text:'An easy-to-read menu, opening hours, and advance orders if you take them.',links:[['Bakery','https://food-demo-site-five.vercel.app/#bakery'],['Pizza','https://food-demo-site-five.vercel.app/#pizza'],['Ice cream','https://food-demo-site-five.vercel.app/#ice-cream']]},
- {img:'home',title:'Home services',text:'Before and after photos, areas you serve and a quote form. For cleaners, landscapers, painters, movers and other trades.',links:[]}
+const nails='https://nails-demo-site.vercel.app/',food='https://food-demo-site-five.vercel.app/',home='https://home-services-demo-ten.vercel.app/';
+const samples=[ // each site: picture, name, link
+ {title:'Salons and studios',text:'Services with prices, a gallery and appointment requests. Also suits barbers, estheticians, groomers and trainers.',sites:[['nails','Nail studio',nails]]},
+ {title:'Food and drink',text:'An easy-to-read menu, opening hours, and advance orders if you take them.',sites:[['bakery','Bakery',food+'bakery.html'],['pizza','Pizza shop',food+'pizza.html'],['ice-cream','Ice cream shop',food+'ice-cream.html']]},
+ {title:'Home services',text:'Before and after photos, areas you serve and a quote form. For cleaners, landscapers, painters, movers and other trades.',sites:[['cleaning','House cleaning',home+'cleaning.html'],['yard','Yard care',home+'yard.html'],['handyman','Handyman',home+'handyman.html']]}
 ];
-const homeSite='';     // your live home services address, such as 'https://....vercel.app'
 // --------------------------------
 
-if(homeSite)samples[2].links=[['Cleaning','#cleaning'],['Yard work','#yard'],['Handyman','#handyman']].map(l=>[l[0],homeSite.replace(/\/$/,'')+'/'+l[1]]);
-$('cards').innerHTML=samples.map(s=>`<li><div class="shot"><img src="${s.img}.jpg" width="1200" height="780" alt="${s.title}: sample website"></div><h3>${s.title}</h3><p>${s.text}</p><div class="links">${s.links.map(l=>`<a href="${l[1]}" target="_blank" rel="noopener">${l[0]}</a>`).join('')}</div></li>`).join('');
+$('cards').innerHTML=samples.map(g=>`<div class="group${g.sites.length===1?' one':''}"><h3>${g.title}</h3><p>${g.text}</p><ul>${g.sites.map(s=>`<li><a class="site" href="${s[2]}" target="_blank" rel="noopener"><img src="${s[0]}.jpg" width="1200" height="780" alt="" loading="lazy"><div><b>${s[1]}</b><span>View site</span></div></a></li>`).join('')}</ul></div>`).join('');
 $('ways').innerHTML=(email?`<li><a href="mailto:${email}">${email}</a></li>`:'')+(instagram?`<li><a href="https://instagram.com/${instagram}">@${instagram} on Instagram</a></li>`:'');
 $('setup').hidden=!!(email||instagram);
 
